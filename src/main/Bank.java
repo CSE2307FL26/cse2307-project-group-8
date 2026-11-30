@@ -35,7 +35,7 @@ public class Bank {
             throw new IllegalArgumentException("Username cannot be empty");
         }
         if (usernames.containsKey(username) || usernames.containsValue(account)) {
-            return false; // username taken, or this account already has one
+            return false;
         }
         usernames.put(username, account);
         return true;
@@ -49,6 +49,10 @@ public class Bank {
             throw new IllegalArgumentException("Password must be at least 8 characters");
         }
         passwords.put(username, password);
+    }
+
+    public BankAccount getAccount(String username) {
+        return usernames.get(username);
     }
 
     public boolean login(String username, String password) {
