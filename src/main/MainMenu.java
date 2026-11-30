@@ -5,7 +5,7 @@ import java.util.Scanner;
 public class MainMenu {
 
     private static final int START_OPTIONS = 3;
-    private static final int ACCOUNT_OPTIONS = 10;
+    private static final int ACCOUNT_OPTIONS = 11;
     private static final double CHECKING_OVERDRAFT_LIMIT = 100;
     private static final double SAVINGS_INTEREST_RATE = 0.02;
 
@@ -41,8 +41,9 @@ public class MainMenu {
         System.out.println("6. Take out a loan");
         System.out.println("7. Make a loan payment");
         System.out.println("8. Transfer money");
-        System.out.println("9. Log out");
-        System.out.println("10. Exit the app");
+        System.out.println("9. Close account");
+        System.out.println("10. Log out");
+        System.out.println("11. Exit the app");
     }
 
     public int getUserSelection(int max) {
@@ -101,10 +102,13 @@ public class MainMenu {
                 performTransfer();
                 break;
             case 9:
+                performCloseAccount();
+                break;
+            case 10:
                 userAccount = null;
                 System.out.println("Logged out.");
                 break;
-            case 10:
+            case 11:
                 running = false;
                 break;
         }
@@ -158,6 +162,10 @@ public class MainMenu {
         String password = keyboardInput.nextLine();
 
         if (bank.login(username, password)) {
+            if (bank.getAccount(username).isClosed()) {
+                System.out.println("This account has been closed.");
+                return;
+            }
             userAccount = bank.getAccount(username);
             System.out.println("Login successful!");
         } else {
@@ -223,8 +231,8 @@ public class MainMenu {
         System.out.print("Username of the account to transfer to: ");
         String username = keyboardInput.nextLine();
         BankAccount destination = bank.getAccount(username);
-        if (destination == null) {
-            System.out.println("No account with that username.");
+        if (destination == null || destination.isClosed()) {
+            System.out.println("No open account with that username.");
             return;
         }
         if (destination == userAccount) {
@@ -243,6 +251,25 @@ public class MainMenu {
             System.out.println("Invalid transfer amount.");
         } catch (IllegalStateException e) {
             System.out.println("Insufficient funds for this transfer.");
+        }
+    }
+
+    public void performCloseAccount() {
+        System.out.print("Are you sure you want to close your account? (y/n): ");
+        String answer = keyboardInput.nextLine();
+        if (!answer.equalsIgnoreCase("y")) {
+            System.out.println("Account was not closed.");
+            return;
+        }
+
+        try {
+            userAccount.close();
+            userAccount = null;
+            System.out.println("Your account has been closed. You have been logged out.");
+        } catch (IllegalStateException e) {
+            System.out.println("Your account can only be closed with a 0 balance and no outstanding loan.");
+            System.out.printf("Balance: %.2f%n", userAccount.getBalance());
+            System.out.printf("Outstanding loan: %.2f%n", userAccount.getLoanBalance());
         }
     }
 
