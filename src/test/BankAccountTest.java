@@ -228,4 +228,69 @@ public class BankAccountTest {
 
         assertThrows(IllegalArgumentException.class, () -> testAccount.checkBalanceOnAnyAccount(null));
     }
+
+    @Test
+    public void testTakingLoanAddsFundsAndRecordsDebt() {
+        BankAccount account = new BankAccount();
+
+        account.takeLoan(100);
+
+        assertEquals(100, account.getBalance(), 0.001);
+        assertEquals(100, account.getLoanBalance(), 0.001);
+        assertEquals(new ArrayList<Double>(Arrays.asList(100.0)),
+                account.getTransactionHistory());
+    }
+
+    @Test
+    public void testCanPartiallyAndFullyRepayLoan() {
+        BankAccount account = new BankAccount();
+        account.takeLoan(100);
+
+        assertEquals(60, account.payLoan(40), 0.001);
+        assertEquals(60, account.getBalance(), 0.001);
+
+        assertEquals(0, account.payLoan(60), 0.001);
+        assertEquals(0, account.getBalance(), 0.001);
+        assertEquals(new ArrayList<Double>(Arrays.asList(100.0, -40.0, -60.0)),
+                account.getTransactionHistory());
+    }
+
+    @Test
+    public void testInvalidLoanAndRepaymentAmountsAreRejected() {
+        BankAccount account = new BankAccount();
+        account.takeLoan(10);
+
+        assertThrows(IllegalArgumentException.class, () -> account.takeLoan(0));
+        assertThrows(IllegalArgumentException.class, () -> account.takeLoan(-5));
+        assertThrows(IllegalArgumentException.class, () -> account.payLoan(0));
+        assertThrows(IllegalArgumentException.class, () -> account.payLoan(-5));
+        assertThrows(IllegalArgumentException.class, () -> account.payLoan(11));
+
+        assertEquals(10, account.getBalance(), 0.001);
+        assertEquals(10, account.getLoanBalance(), 0.001);
+    }
+
+    @Test
+    public void testRepaymentWithInsufficientFundsDoesNotChangeAccount() {
+        BankAccount account = new BankAccount();
+        account.takeLoan(50);
+        account.withdraw(40);
+
+        assertThrows(IllegalStateException.class, () -> account.payLoan(20));
+
+        assertEquals(10, account.getBalance(), 0.001);
+        assertEquals(50, account.getLoanBalance(), 0.001);
+    }
+
+    @Test
+    public void testCannotCloseAccountWithOutstandingLoan() {
+        BankAccount account = new BankAccount();
+        account.takeLoan(40);
+        account.withdraw(40);
+
+        assertThrows(IllegalStateException.class, account::close);
+
+        assertFalse(account.isClosed());
+        assertEquals(40, account.getLoanBalance(), 0.001);
+    }
 }

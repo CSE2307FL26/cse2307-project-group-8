@@ -37,8 +37,10 @@ public class MainMenu {
         System.out.println("1. Make a deposit");
         System.out.println("2. Make a withdrawal");
         System.out.println("3. Check balance");
-        System.out.println("4. Log out");
-        System.out.println("5. Exit the app");
+        System.out.println("4. Take out a loan");
+        System.out.println("5. Make a loan payment");
+        System.out.println("6. Log out");
+        System.out.println("7. Exit the app");
     }
 
     public int getUserSelection(int max) {
@@ -67,26 +69,32 @@ public class MainMenu {
     }
 
     public void processAccountInput(int selection) {
-        switch (selection) {
-            case 1:
-                performDeposit();
-                break;
-            case 2:
-                performWithdrawal();
-                break;
-            case 3:
-                System.out.println("Your balance is: " + userAccount.getBalance());
-                break;
-            case 4:
-                loggedIn = false;
-                System.out.println("Logged out.");
-                break;
-            case 5:
-                running = false;
-                break;
-        }
+    switch (selection) {
+        case 1:
+            performDeposit();
+            break;
+        case 2:
+            performWithdrawal();
+            break;
+        case 3:
+            System.out.println("Your balance is: " + userAccount.getBalance());
+            System.out.println("Outstanding loan: " + userAccount.getLoanBalance());
+            break;
+        case 4:
+            performTakeLoan();
+            break;
+        case 5:
+            performLoanPayment();
+            break;
+        case 6:
+            loggedIn = false;
+            System.out.println("Logged out.");
+            break;
+        case 7:
+            running = false;
+            break;
     }
-
+}
     public void performLoginSetup() {
         System.out.print("Choose a username: ");
         String username = keyboardInput.nextLine();
@@ -152,11 +160,39 @@ public class MainMenu {
         }
     }
 
+    public void performTakeLoan() {
+        System.out.print("How much would you like to borrow: ");
+        double amount = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
+
+        try {
+            userAccount.takeLoan(amount);
+            System.out.println("Loan approved. Your balance is: " + userAccount.getBalance());
+            System.out.println("Outstanding loan: " + userAccount.getLoanBalance());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public void performLoanPayment() {
+        System.out.print("How much would you like to pay toward your loan: ");
+        double amount = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
+
+        try {
+            double remainingLoan = userAccount.payLoan(amount);
+            System.out.println("Payment complete. Remaining loan: " + remainingLoan);
+            System.out.println("Your balance is: " + userAccount.getBalance());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
     public void run() {
         while (running) {
             if (loggedIn) {
                 displayAccountOptions();
-                processAccountInput(getUserSelection(5));
+                processAccountInput(getUserSelection(7));
             } else {
                 displayStartOptions();
                 processStartInput(getUserSelection(2));

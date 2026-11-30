@@ -6,11 +6,13 @@ public class BankAccount {
     private double balance;
     private boolean closed;
     private ArrayList<Double> transactionHistory;
+    private double loanBalance;
 
     public BankAccount() {
         this.balance = 0;
         this.closed = false;
         this.transactionHistory = new ArrayList<Double>();
+        this.loanBalance = 0;
     }
 
     public void deposit(double amount) {
@@ -39,7 +41,7 @@ public class BankAccount {
     }
 
     public void close() {
-        if(balance != 0) {
+        if(balance != 0 || loanBalance != 0) {
             throw new IllegalStateException();
         }
         this.closed = true;
@@ -71,6 +73,43 @@ public class BankAccount {
             throw new IllegalArgumentException("Account cannot be null");
         }
         return account.getBalance();
+    }
+
+    public void takeLoan(double amount) {
+        if (closed) {
+            throw new IllegalStateException("Account is closed");
+        }
+        if (!Double.isFinite(amount) || amount <= 0) {
+            throw new IllegalArgumentException("Loan amount must be positive and finite");
+        }
+        balance += amount;
+        loanBalance += amount;
+        transactionHistory.add(amount);
+    }
+
+    public double payLoan(double amount) {
+        if (closed) {
+            throw new IllegalStateException("Account is closed");
+        }
+        if (!Double.isFinite(amount) || amount <= 0) {
+            throw new IllegalArgumentException("Payment must be positive and finite");
+        }
+        if (amount > loanBalance) {
+            throw new IllegalArgumentException("Payment exceeds the outstanding loan");
+        }
+        if (amount > balance) {
+            throw new IllegalStateException("Insufficient funds");
+        }
+
+        balance -= amount;
+        loanBalance -= amount;
+        transactionHistory.add(-amount);
+
+        return loanBalance;
+    }
+
+    public double getLoanBalance() {
+        return loanBalance;
     }
 
 }
