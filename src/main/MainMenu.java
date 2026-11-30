@@ -5,7 +5,7 @@ import java.util.Scanner;
 public class MainMenu {
 
     private static final int START_OPTIONS = 3;
-    private static final int ACCOUNT_OPTIONS = 7;
+    private static final int ACCOUNT_OPTIONS = 10;
     private static final double CHECKING_OVERDRAFT_LIMIT = 100;
     private static final double SAVINGS_INTEREST_RATE = 0.02;
 
@@ -38,8 +38,11 @@ public class MainMenu {
         } else {
             System.out.println("5. View overdraft status");
         }
-        System.out.println("6. Log out");
-        System.out.println("7. Exit the app");
+        System.out.println("6. Take out a loan");
+        System.out.println("7. Make a loan payment");
+        System.out.println("8. Transfer money");
+        System.out.println("9. Log out");
+        System.out.println("10. Exit the app");
     }
 
     public int getUserSelection(int max) {
@@ -76,6 +79,7 @@ public class MainMenu {
                 break;
             case 3:
                 System.out.printf("Your balance is: %.2f%n", userAccount.getBalance());
+                System.out.printf("Outstanding loan: %.2f%n", userAccount.getLoanBalance());
                 break;
             case 4:
                 displayTransactionHistory();
@@ -88,10 +92,19 @@ public class MainMenu {
                 }
                 break;
             case 6:
+                performTakeLoan();
+                break;
+            case 7:
+                performLoanPayment();
+                break;
+            case 8:
+                performTransfer();
+                break;
+            case 9:
                 userAccount = null;
                 System.out.println("Logged out.");
                 break;
-            case 7:
+            case 10:
                 running = false;
                 break;
         }
@@ -175,6 +188,61 @@ public class MainMenu {
             System.out.printf("Withdrawal complete. New balance: %.2f%n", newBalance);
         } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println(e.getMessage());
+        }
+    }
+
+    public void performTakeLoan() {
+        System.out.print("How much would you like to borrow: ");
+        double amount = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
+
+        try {
+            userAccount.takeLoan(amount);
+            System.out.printf("Loan approved. Your balance is: %.2f%n", userAccount.getBalance());
+            System.out.printf("Outstanding loan: %.2f%n", userAccount.getLoanBalance());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public void performLoanPayment() {
+        System.out.print("How much would you like to pay toward your loan: ");
+        double amount = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
+
+        try {
+            double remainingLoan = userAccount.payLoan(amount);
+            System.out.printf("Payment complete. Remaining loan: %.2f%n", remainingLoan);
+            System.out.printf("Your balance is: %.2f%n", userAccount.getBalance());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public void performTransfer() {
+        System.out.print("Username of the account to transfer to: ");
+        String username = keyboardInput.nextLine();
+        BankAccount destination = bank.getAccount(username);
+        if (destination == null) {
+            System.out.println("No account with that username.");
+            return;
+        }
+        if (destination == userAccount) {
+            System.out.println("You cannot transfer to your own account.");
+            return;
+        }
+
+        System.out.print("How much would you like to transfer: ");
+        double amount = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
+
+        try {
+            userAccount.transferTo(destination, amount);
+            System.out.printf("Transfer complete. New balance: %.2f%n", userAccount.getBalance());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid transfer amount.");
+        } catch (IllegalStateException e) {
+            System.out.println("Insufficient funds for this transfer.");
         }
     }
 

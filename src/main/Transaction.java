@@ -12,7 +12,7 @@ public class Transaction {
     private LocalDateTime timestamp;
 
     public Transaction(String type, double amount, BankAccount from, BankAccount to) {
-        if (type == null || !List.of("DEPOSIT", "WITHDRAWAL", "TRANSFER", "INTEREST").contains(type)) {
+        if (type == null || !List.of("DEPOSIT", "WITHDRAWAL", "TRANSFER", "INTEREST", "LOAN", "LOAN_PAYMENT").contains(type)) {
             throw new IllegalArgumentException("Invalid transaction type: " + type);
         }
         if (amount <= 0) {
