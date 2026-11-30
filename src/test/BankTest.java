@@ -70,8 +70,6 @@ public class BankTest {
         assertThrows(IllegalArgumentException.class, () -> bank.createUsername("   ", account));
     }
 
-    // createPassword tests
-
     @Test
     public void testCreatePasswordSuccess() {
         Bank bank = new Bank();
@@ -97,5 +95,16 @@ public class BankTest {
         bank.createUsername("sam123", account);
 
         assertThrows(IllegalArgumentException.class, () -> bank.createPassword("sam123", "short"));
+    }
+
+    @Test
+    public void testGetAccountByUsername() {
+        Bank testBank = new Bank();
+        BankAccount account = new BankAccount();
+        testBank.addAccount(account);
+        testBank.createUsername("alice", account);
+
+        assertTrue(testBank.getAccount("alice") == account);
+        assertTrue(testBank.getAccount("nobody") == null);
     }
 }

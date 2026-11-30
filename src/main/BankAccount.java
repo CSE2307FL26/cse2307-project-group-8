@@ -3,15 +3,15 @@ import java.util.*;
 
 public class BankAccount {
 
-    private double balance;
+    protected double balance;
     private boolean closed;
-    private ArrayList<Double> transactionHistory;
+    protected ArrayList<Transaction> transactionHistory;
     private double loanBalance;
 
     public BankAccount() {
         this.balance = 0;
         this.closed = false;
-        this.transactionHistory = new ArrayList<Double>();
+        this.transactionHistory = new ArrayList<Transaction>();
         this.loanBalance = 0;
     }
 
@@ -21,7 +21,7 @@ public class BankAccount {
         }
         if(amount > 0) {
             this.balance += amount;
-            transactionHistory.add(amount);
+            transactionHistory.add(new Transaction("DEPOSIT", amount, null, this));
         } else {
             throw new IllegalArgumentException();
         }
@@ -34,10 +34,11 @@ public class BankAccount {
         if(amount > this.balance) {
             throw new IllegalStateException();
         }
+        Transaction transfer = new Transaction("TRANSFER", amount, this, destination);
         this.balance -= amount;
-        this.transactionHistory.add(-amount);
-        destination.transactionHistory.add(amount);
+        this.transactionHistory.add(transfer);
         destination.balance += amount;
+        destination.transactionHistory.add(transfer);
     }
 
     public void close() {
@@ -55,7 +56,7 @@ public class BankAccount {
         return this.balance;
     }
 
-    public ArrayList<Double> getTransactionHistory() {
+    public ArrayList<Transaction> getTransactionHistory() {
         return this.transactionHistory;
     }
 
@@ -64,7 +65,7 @@ public class BankAccount {
             throw new IllegalArgumentException("Invalid withdrawal amount");
         }
         this.balance -= withdrawValue;
-        this.transactionHistory.add(-withdrawValue);
+        this.transactionHistory.add(new Transaction("WITHDRAWAL", withdrawValue, this, null));
         return this.balance;
     }
 
@@ -84,7 +85,7 @@ public class BankAccount {
         }
         balance += amount;
         loanBalance += amount;
-        transactionHistory.add(amount);
+        transactionHistory.add(new Transaction("LOAN", amount, null, this));
     }
 
     public double payLoan(double amount) {
@@ -103,7 +104,7 @@ public class BankAccount {
 
         balance -= amount;
         loanBalance -= amount;
-        transactionHistory.add(-amount);
+        transactionHistory.add(new Transaction("LOAN_PAYMENT", amount, this, null));
 
         return loanBalance;
     }
