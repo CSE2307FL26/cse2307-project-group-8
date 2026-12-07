@@ -115,32 +115,31 @@ public class BankAccount {
     }
 
     public void depositForeign(String currency, double amount) {
-    if (closed) {
-        throw new IllegalStateException("Account is closed");
-    }
-    if (!currencyConverter.isSupported(currency)) {
-        throw new IllegalArgumentException("Unsupported currency");
-    }
-    if (!Double.isFinite(amount) || amount <= 0) {
-        throw new IllegalArgumentException("Amount must be positive");
-    }
-    foreignBalances.merge(currency.toUpperCase(), amount, Double::sum);
+        if (closed) {
+            throw new IllegalStateException("Account is closed");
+        }
+        if (!CurrencyConverter.isSupported(currency)) {
+            throw new IllegalArgumentException("Unsupported currency");
+        }
+        if (!Double.isFinite(amount) || amount <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        foreignBalances.merge(currency.toUpperCase(), amount, Double::sum);
     }
 
     public double getForeignBalance(String currency) {
-    return foreignBalances.getOrDefault(currency.toUpperCase(), 0.0);
+        return foreignBalances.getOrDefault(currency.toUpperCase(), 0.0);
     }
 
     public Map<String, Double> getForeignBalances() {
-    return new HashMap<>(foreignBalances);
+        return new HashMap<>(foreignBalances);
     }
 
     public double getTotalBalanceInUsd() {
-    double total = balance;
-    for (Map.Entry<String, Double> entry : foreignBalances.entrySet()) {
-        total += currencyConverter.toUsd(entry.getValue(), entry.getKey());
+        double total = balance;
+        for (Map.Entry<String, Double> entry : foreignBalances.entrySet()) {
+            total += CurrencyConverter.toUsd(entry.getValue(), entry.getKey());
+        }
+        return total;
     }
-    return total;
-    }
-
 }

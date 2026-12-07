@@ -5,12 +5,13 @@ import java.util.*;
 public class MainMenu {
 
     private static final int START_OPTIONS = 3;
-    private static final int ACCOUNT_OPTIONS = 13;
+    private static final int ACCOUNT_OPTIONS = 15;
     private static final double CHECKING_OVERDRAFT_LIMIT = 100;
     private static final double SAVINGS_INTEREST_RATE = 0.02;
 
     private Bank bank;
     private BankAccount userAccount;
+    private String currentUsername;
     private Scanner keyboardInput;
 
     private boolean running = true;
@@ -44,8 +45,10 @@ public class MainMenu {
         System.out.println("9. Close account");
         System.out.println("10. Deposit in another currency");
         System.out.println("11. View balances in other currencies");
-        System.out.println("12. Log out");
-        System.out.println("13. Exit the app");
+        System.out.println("12. Request money from another user");
+        System.out.println("13. View pending payment requests");
+        System.out.println("14. Log out");
+        System.out.println("15. Exit the app");
     }
 
     public int getUserSelection(int max) {
@@ -113,12 +116,18 @@ public class MainMenu {
                 displayForeignBalances();
                 break;
             case 12:
-            userAccount = null;
-            System.out.println("Logged out.");
-            break;
+                performSendPaymentRequest();
+                break;
             case 13:
-            running = false;
-            break;
+                performViewPendingRequests();
+                break;
+            case 14:
+                userAccount = null;
+                System.out.println("Logged out.");
+                break;
+            case 15:
+                running = false;
+                break;
         }
     }
 
@@ -174,6 +183,7 @@ public class MainMenu {
                 System.out.println("This account has been closed.");
                 return;
             }
+            currentUsername = username;
             userAccount = bank.getAccount(username);
             System.out.println("Login successful!");
         } else {
@@ -307,39 +317,88 @@ public class MainMenu {
     }
 
     public void performForeignDeposit() {
-    System.out.println("Supported currencies: " + String.join(", ", currencyConverter.getSupportedCurrencies()));
-    System.out.print("Currency code: ");
-    String currency = keyboardInput.nextLine().trim();
-    System.out.print("How much would you like to deposit: ");
-    double amount = keyboardInput.nextDouble();
-    keyboardInput.nextLine();
+        System.out.println("Supported currencies: " + String.join(", ", CurrencyConverter.getSupportedCurrencies()));
+        System.out.print("Currency code: ");
+        String currency = keyboardInput.nextLine().trim();
+        System.out.print("How much would you like to deposit: ");
+        double amount = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
 
-    try {
-        userAccount.depositForeign(currency, amount);
-        System.out.println("Deposit complete.");
-    } catch (IllegalArgumentException | IllegalStateException e) {
-        System.out.println(e.getMessage());
+        try {
+            userAccount.depositForeign(currency, amount);
+            System.out.println("Deposit complete.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
     }
-}
 
     public void displayForeignBalances() {
-    Map<String, Double> balances = userAccount.getForeignBalances();
-    if (balances.isEmpty()) {
-        System.out.println("You have no balances in other currencies.");
-        return;
-    }
-    for (Map.Entry<String, Double> entry : balances.entrySet()) {
-        System.out.printf("%s: %.2f%n", entry.getKey(), entry.getValue());
+        Map<String, Double> balances = userAccount.getForeignBalances();
+        if (balances.isEmpty()) {
+            System.out.println("You have no balances in other currencies.");
+            return;
+        }
+        for (Map.Entry<String, Double> entry : balances.entrySet()) {
+            System.out.printf("%s: %.2f%n", entry.getKey(), entry.getValue());
+        }
+
+        System.out.print("Show conversions to dollars? (y/n): ");
+        if (keyboardInput.nextLine().equalsIgnoreCase("y")) {
+            for (Map.Entry<String, Double> entry : balances.entrySet()) {
+                System.out.printf("%s: %.2f = $%.2f%n", entry.getKey(), entry.getValue(),
+                        CurrencyConverter.toUsd(entry.getValue(), entry.getKey()));
+            }
+            System.out.printf("Total across all balances: $%.2f%n", userAccount.getTotalBalanceInUsd());
+        }
     }
 
-    System.out.print("Show conversions to dollars? (y/n): ");
-    if (keyboardInput.nextLine().equalsIgnoreCase("y")) {
-        for (Map.Entry<String, Double> entry : balances.entrySet()) {
-            System.out.printf("%s: %.2f = $%.2f%n", entry.getKey(), entry.getValue(),
-                    currencyConverter.toUsd(entry.getValue(), entry.getKey()));
+    public void performSendPaymentRequest() {
+        System.out.print("Username of the person to request money from: ");
+        String payerUsername = keyboardInput.nextLine();
+        System.out.print("Amount to request: ");
+        double amount = keyboardInput.nextDouble();
+        keyboardInput.nextLine();
+
+        try {
+            bank.sendPaymentRequest(currentUsername, payerUsername, amount);
+            System.out.println("Payment request sent.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
-        System.out.printf("Total across all balances: $%.2f%n", userAccount.getTotalBalanceInUsd());
     }
+
+    public void performViewPendingRequests() {
+        ArrayList<PaymentRequest> pending = bank.getPendingRequestsFor(currentUsername);
+        if (pending.isEmpty()) {
+            System.out.println("You have no pending payment requests.");
+            return;
+        }
+        for (int i = 0; i < pending.size(); i++) {
+            PaymentRequest request = pending.get(i);
+            System.out.printf("%d. %s is requesting %.2f%n", i + 1, request.getRequesterUsername(), request.getAmount());
+        }
+
+        System.out.print("Enter a request number to respond to it, or 0 to go back: ");
+        int choice = keyboardInput.nextInt();
+        keyboardInput.nextLine();
+        if (choice < 1 || choice > pending.size()) {
+            return;
+        }
+
+        PaymentRequest chosen = pending.get(choice - 1);
+        System.out.print("Accept (a) or decline (d)? ");
+        String answer = keyboardInput.nextLine();
+        try {
+            if (answer.equalsIgnoreCase("a")) {
+                bank.acceptRequest(chosen);
+                System.out.printf("Payment sent. New balance: %.2f%n", userAccount.getBalance());
+            } else if (answer.equalsIgnoreCase("d")) {
+                bank.declineRequest(chosen);
+                System.out.println("Request declined.");
+            }
+        } catch (IllegalStateException e) {
+            System.out.println("Could not complete the payment (insufficient funds or the account is unavailable).");
+        }
     }
 
     public void run() {

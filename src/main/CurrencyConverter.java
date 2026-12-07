@@ -2,7 +2,7 @@ package main;
 
 import java.util.*;
 
-public class currencyConverter {
+public class CurrencyConverter {
 
     // US dollars per 1 unit of each currency (fixed rates, ECB reference rates from 3 Dec 2026)
     private static final Map<String, Double> USD_PER_UNIT = new LinkedHashMap<>();

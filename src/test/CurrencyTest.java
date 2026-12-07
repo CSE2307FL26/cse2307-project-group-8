@@ -1,7 +1,7 @@
 package test;
 
 import main.BankAccount;
-import main.currencyConverter;
+import main.CurrencyConverter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -12,7 +12,7 @@ public class CurrencyTest {
 
     @Test
     public void testConvertToUsd() {
-        assertEquals(108.27, currencyConverter.toUsd(100, "EUR"), 0.001);
+        assertEquals(108.27, CurrencyConverter.toUsd(100, "EUR"), 0.001);
     }
 
     @Test
