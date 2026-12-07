@@ -1,16 +1,17 @@
 package main;
 
-import java.util.Scanner;
+import java.util.*;
 
 public class MainMenu {
 
     private static final int START_OPTIONS = 3;
-    private static final int ACCOUNT_OPTIONS = 11;
+    private static final int ACCOUNT_OPTIONS = 13;
     private static final double CHECKING_OVERDRAFT_LIMIT = 100;
     private static final double SAVINGS_INTEREST_RATE = 0.02;
 
     private Bank bank;
     private BankAccount userAccount;
+    private String currentUsername;
     private Scanner keyboardInput;
 
     private boolean running = true;
@@ -42,8 +43,10 @@ public class MainMenu {
         System.out.println("7. Make a loan payment");
         System.out.println("8. Transfer money");
         System.out.println("9. Close account");
-        System.out.println("10. Log out");
-        System.out.println("11. Exit the app");
+        System.out.println("10. Request money from another user");
+        System.out.println("11. View pending payment requests");
+        System.out.println("12. Log out");
+        System.out.println("13. Exit the app");
     }
 
     public int getUserSelection(int max) {
@@ -105,13 +108,19 @@ public class MainMenu {
                 performCloseAccount();
                 break;
             case 10:
+                performSendPaymentRequest();
+                break;
+            case 11:
+                performViewPendingRequests();
+                break;
+            case 12:
                 userAccount = null;
                 System.out.println("Logged out.");
                 break;
-            case 11:
+            case 13:
                 running = false;
                 break;
-        }
+                 }
     }
 
     public void performCreateAccount() {
@@ -166,6 +175,7 @@ public class MainMenu {
                 System.out.println("This account has been closed.");
                 return;
             }
+            currentUsername = username;
             userAccount = bank.getAccount(username);
             System.out.println("Login successful!");
         } else {
@@ -296,6 +306,55 @@ public class MainMenu {
         if (checking.isOverdrawn()) {
             System.out.println("Your account is currently overdrawn.");
         }
+    }
+
+    public void performSendPaymentRequest() {
+    System.out.print("Username of the person to request money from: ");
+    String payerUsername = keyboardInput.nextLine();
+    System.out.print("Amount to request: ");
+    double amount = keyboardInput.nextDouble();
+    keyboardInput.nextLine();
+
+    try {
+        bank.sendPaymentRequest(currentUsername, payerUsername, amount);
+        System.out.println("Payment request sent.");
+    } catch (IllegalArgumentException e) {
+        System.out.println(e.getMessage());
+    }
+}
+
+    public void performViewPendingRequests() {
+    ArrayList<paymentRequest> pending = bank.getPendingRequestsFor(currentUsername);
+    if (pending.isEmpty()) {
+        System.out.println("You have no pending payment requests.");
+        return;
+    }
+    for (int i = 0; i < pending.size(); i++) {
+        paymentRequest request = pending.get(i);
+        System.out.printf("%d. %s is requesting %.2f%n", i + 1, request.getRequesterUsername(), request.getAmount());
+    }
+
+    System.out.print("Enter a request number to respond to it, or 0 to go back: ");
+    int choice = keyboardInput.nextInt();
+    keyboardInput.nextLine();
+    if (choice < 1 || choice > pending.size()) {
+        return;
+    }
+
+    paymentRequest chosen = pending.get(choice - 1);
+    System.out.print("Accept (a) or decline (d)? ");
+    String answer = keyboardInput.nextLine();
+    try {
+        if (answer.equalsIgnoreCase("a")) {
+            bank.acceptRequest(chosen);
+            System.out.printf("Payment sent. New balance: %.2f%n", userAccount.getBalance());
+        } else if (answer.equalsIgnoreCase("d")) {
+            bank.declineRequest(chosen);
+            System.out.println("Request declined.");
+        }
+    } catch (IllegalStateException e) {
+        System.out.println("Could not complete the payment (insufficient funds or the account is unavailable).");
+    }
     }
 
     public void run() {
