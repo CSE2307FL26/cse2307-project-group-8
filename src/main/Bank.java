@@ -5,7 +5,8 @@ public class Bank {
 
     private ArrayList<BankAccount> accounts;
     private HashMap<String, BankAccount> usernames = new HashMap<>();   // username -> account
-    private HashMap<String, String> passwords = new HashMap<>(); 
+    private HashMap<String, String> passwords = new HashMap<>();
+    private ArrayList<paymentRequest> paymentRequests = new ArrayList<>();
 
     public Bank() {
         this.accounts = new ArrayList<BankAccount>();
@@ -57,5 +58,52 @@ public class Bank {
 
     public boolean login(String username, String password) {
     return passwords.containsKey(username) && passwords.get(username).equals(password);
+    }
+    
+    public paymentRequest sendPaymentRequest(String requesterUsername, String payerUsername, double amount) {
+    BankAccount requester = usernames.get(requesterUsername);
+    BankAccount payer = usernames.get(payerUsername);
+    if (requester == null || payer == null || requester.isClosed() || payer.isClosed()) {
+        throw new IllegalArgumentException("No open account with that username");
+    }
+    if (requester == payer) {
+        throw new IllegalArgumentException("You cannot request money from yourself");
+    }
+    if (!Double.isFinite(amount) || amount <= 0) {
+        throw new IllegalArgumentException("Amount must be positive");
+    }
+    paymentRequest request = new paymentRequest(requesterUsername, payerUsername, amount);
+    paymentRequests.add(request);
+    return request;
+    }
+
+    public ArrayList<paymentRequest> getPendingRequestsFor(String payerUsername) {
+    ArrayList<paymentRequest> pending = new ArrayList<>();
+    for (paymentRequest request : paymentRequests) {
+        if (request.isPending() && request.getPayerUsername().equals(payerUsername)) {
+            pending.add(request);
+        }
+    }
+    return pending;
+    }
+
+    public void acceptRequest(paymentRequest request) {
+    if (!request.isPending()) {
+        throw new IllegalStateException("Request has already been handled");
+    }
+    BankAccount payer = usernames.get(request.getPayerUsername());
+    BankAccount requester = usernames.get(request.getRequesterUsername());
+    if (requester.isClosed()) {
+        throw new IllegalStateException("The requester's account is closed");
+    }
+    payer.transferTo(requester, request.getAmount());   // throws if funds are insufficient, request stays pending
+    request.setStatus(paymentRequest.Status.ACCEPTED);
+    }
+
+    public void declineRequest(paymentRequest request) {
+    if (!request.isPending()) {
+        throw new IllegalStateException("Request has already been handled");
+    }
+    request.setStatus(paymentRequest.Status.DECLINED);
     }
 }
