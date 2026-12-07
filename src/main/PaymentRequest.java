@@ -1,6 +1,6 @@
 package main;
 
-public class paymentRequest {
+public class PaymentRequest {
 
     public enum Status { PENDING, ACCEPTED, DECLINED }
 
@@ -9,7 +9,7 @@ public class paymentRequest {
     private final double amount;
     private Status status;
 
-    public paymentRequest(String requesterUsername, String payerUsername, double amount) {
+    public PaymentRequest(String requesterUsername, String payerUsername, double amount) {
         this.requesterUsername = requesterUsername;
         this.payerUsername = payerUsername;
         this.amount = amount;

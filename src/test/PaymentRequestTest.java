@@ -2,7 +2,7 @@ package test;
 
 import main.Bank;
 import main.BankAccount;
-import main.paymentRequest;
+import main.PaymentRequest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,7 +31,7 @@ public class PaymentRequestTest {
     @Test
     public void testAcceptRequestTransfersMoney() {
         bob.deposit(100);
-        paymentRequest request = bank.sendPaymentRequest("alice", "bob", 40);
+        PaymentRequest request = bank.sendPaymentRequest("alice", "bob", 40);
 
         assertEquals(1, bank.getPendingRequestsFor("bob").size());
 
@@ -39,31 +39,31 @@ public class PaymentRequestTest {
 
         assertEquals(40, alice.getBalance(), 0.001);
         assertEquals(60, bob.getBalance(), 0.001);
-        assertEquals(paymentRequest.Status.ACCEPTED, request.getStatus());
+        assertEquals(PaymentRequest.Status.ACCEPTED, request.getStatus());
         assertTrue(bank.getPendingRequestsFor("bob").isEmpty());
     }
 
     @Test
     public void testDeclineRequestMovesNoMoney() {
         bob.deposit(100);
-        paymentRequest request = bank.sendPaymentRequest("alice", "bob", 40);
+        PaymentRequest request = bank.sendPaymentRequest("alice", "bob", 40);
 
         bank.declineRequest(request);
 
         assertEquals(0, alice.getBalance(), 0.001);
         assertEquals(100, bob.getBalance(), 0.001);
-        assertEquals(paymentRequest.Status.DECLINED, request.getStatus());
+        assertEquals(PaymentRequest.Status.DECLINED, request.getStatus());
         assertTrue(bank.getPendingRequestsFor("bob").isEmpty());
     }
 
     @Test
     public void testAcceptWithInsufficientFundsStaysPending() {
         bob.deposit(10);
-        paymentRequest request = bank.sendPaymentRequest("alice", "bob", 40);
+        PaymentRequest request = bank.sendPaymentRequest("alice", "bob", 40);
 
         assertThrows(IllegalStateException.class, () -> bank.acceptRequest(request));
 
-        assertEquals(paymentRequest.Status.PENDING, request.getStatus());
+        assertEquals(PaymentRequest.Status.PENDING, request.getStatus());
         assertEquals(0, alice.getBalance(), 0.001);
         assertEquals(10, bob.getBalance(), 0.001);
     }
