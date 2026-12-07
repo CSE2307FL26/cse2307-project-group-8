@@ -1,11 +1,11 @@
 package main;
 
-import java.util.Scanner;
+import java.util.*;
 
 public class MainMenu {
 
     private static final int START_OPTIONS = 3;
-    private static final int ACCOUNT_OPTIONS = 11;
+    private static final int ACCOUNT_OPTIONS = 13;
     private static final double CHECKING_OVERDRAFT_LIMIT = 100;
     private static final double SAVINGS_INTEREST_RATE = 0.02;
 
@@ -42,8 +42,10 @@ public class MainMenu {
         System.out.println("7. Make a loan payment");
         System.out.println("8. Transfer money");
         System.out.println("9. Close account");
-        System.out.println("10. Log out");
-        System.out.println("11. Exit the app");
+        System.out.println("10. Deposit in another currency");
+        System.out.println("11. View balances in other currencies");
+        System.out.println("12. Log out");
+        System.out.println("13. Exit the app");
     }
 
     public int getUserSelection(int max) {
@@ -105,12 +107,18 @@ public class MainMenu {
                 performCloseAccount();
                 break;
             case 10:
-                userAccount = null;
-                System.out.println("Logged out.");
+                performForeignDeposit();
                 break;
             case 11:
-                running = false;
+                displayForeignBalances();
                 break;
+            case 12:
+            userAccount = null;
+            System.out.println("Logged out.");
+            break;
+            case 13:
+            running = false;
+            break;
         }
     }
 
@@ -296,6 +304,42 @@ public class MainMenu {
         if (checking.isOverdrawn()) {
             System.out.println("Your account is currently overdrawn.");
         }
+    }
+
+    public void performForeignDeposit() {
+    System.out.println("Supported currencies: " + String.join(", ", currencyConverter.getSupportedCurrencies()));
+    System.out.print("Currency code: ");
+    String currency = keyboardInput.nextLine().trim();
+    System.out.print("How much would you like to deposit: ");
+    double amount = keyboardInput.nextDouble();
+    keyboardInput.nextLine();
+
+    try {
+        userAccount.depositForeign(currency, amount);
+        System.out.println("Deposit complete.");
+    } catch (IllegalArgumentException | IllegalStateException e) {
+        System.out.println(e.getMessage());
+    }
+}
+
+    public void displayForeignBalances() {
+    Map<String, Double> balances = userAccount.getForeignBalances();
+    if (balances.isEmpty()) {
+        System.out.println("You have no balances in other currencies.");
+        return;
+    }
+    for (Map.Entry<String, Double> entry : balances.entrySet()) {
+        System.out.printf("%s: %.2f%n", entry.getKey(), entry.getValue());
+    }
+
+    System.out.print("Show conversions to dollars? (y/n): ");
+    if (keyboardInput.nextLine().equalsIgnoreCase("y")) {
+        for (Map.Entry<String, Double> entry : balances.entrySet()) {
+            System.out.printf("%s: %.2f = $%.2f%n", entry.getKey(), entry.getValue(),
+                    currencyConverter.toUsd(entry.getValue(), entry.getKey()));
+        }
+        System.out.printf("Total across all balances: $%.2f%n", userAccount.getTotalBalanceInUsd());
+    }
     }
 
     public void run() {
