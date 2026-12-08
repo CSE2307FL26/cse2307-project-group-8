@@ -2,7 +2,6 @@ package test;
 
 import main.BankAccount;
 import main.CheckingAccount;
-import main.Transaction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -66,5 +65,29 @@ public class CheckingAccountTest {
         account.withdraw(20);
 
         assertThrows(IllegalStateException.class, () -> account.close());
+    }
+
+    @Test
+    public void testSetOverdraftLimit() {
+        CheckingAccount account = new CheckingAccount(100);
+        account.setOverdraftLimit(200);
+        assertEquals(200, account.getOverdraftLimit(), 0.01);
+
+        account.withdraw(150);
+        assertEquals(-150, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testSetNegativeOverdraftLimit() {
+        CheckingAccount account = new CheckingAccount(100);
+        assertThrows(IllegalArgumentException.class, () -> account.setOverdraftLimit(-1));
+        assertEquals(100, account.getOverdraftLimit(), 0.01);
+    }
+
+    @Test
+    public void testLoweredOverdraftLimitBlocksWithdrawal() {
+        CheckingAccount account = new CheckingAccount(100);
+        account.setOverdraftLimit(0);
+        assertThrows(IllegalArgumentException.class, () -> account.withdraw(1));
     }
 }

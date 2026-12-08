@@ -1,22 +1,23 @@
 package main;
 
-import java.util.Scanner;
+import java.util.*;
 
 public class MainMenu {
 
     private static final int START_OPTIONS = 3;
-    private static final int ACCOUNT_OPTIONS = 11;
     private static final double CHECKING_OVERDRAFT_LIMIT = 100;
     private static final double SAVINGS_INTEREST_RATE = 0.02;
+    private static final String DEFAULT_ADMIN_USERNAME = "admin";
+    private static final String DEFAULT_ADMIN_PASSWORD = "12345678";
 
     private Bank bank;
-    private BankAccount userAccount;
     private Scanner keyboardInput;
 
     private boolean running = true;
 
     public MainMenu() {
         this.bank = new Bank();
+        this.bank.addAdmin(DEFAULT_ADMIN_USERNAME, DEFAULT_ADMIN_PASSWORD);
         this.keyboardInput = new Scanner(System.in);
     }
 
@@ -25,25 +26,6 @@ public class MainMenu {
         System.out.println("1. Log in");
         System.out.println("2. Create an account");
         System.out.println("3. Exit the app");
-    }
-
-    public void displayAccountOptions() {
-        System.out.println("\nWhat would you like to do?");
-        System.out.println("1. Make a deposit");
-        System.out.println("2. Make a withdrawal");
-        System.out.println("3. Check balance");
-        System.out.println("4. View transaction history");
-        if (userAccount instanceof SavingsAccount) {
-            System.out.println("5. Apply interest");
-        } else {
-            System.out.println("5. View overdraft status");
-        }
-        System.out.println("6. Take out a loan");
-        System.out.println("7. Make a loan payment");
-        System.out.println("8. Transfer money");
-        System.out.println("9. Close account");
-        System.out.println("10. Log out");
-        System.out.println("11. Exit the app");
     }
 
     public int getUserSelection(int max) {
@@ -63,6 +45,7 @@ public class MainMenu {
                 break;
             case 2:
                 performCreateAccount();
+                System.out.println("Account created! You can now log in.");
                 break;
             case 3:
                 running = false;
@@ -70,62 +53,26 @@ public class MainMenu {
         }
     }
 
-    public void processAccountInput(int selection) {
-        switch (selection) {
-            case 1:
-                performDeposit();
-                break;
-            case 2:
-                performWithdrawal();
-                break;
-            case 3:
-                System.out.printf("Your balance is: %.2f%n", userAccount.getBalance());
-                System.out.printf("Outstanding loan: %.2f%n", userAccount.getLoanBalance());
-                break;
-            case 4:
-                displayTransactionHistory();
-                break;
-            case 5:
-                if (userAccount instanceof SavingsAccount) {
-                    performApplyInterest();
-                } else {
-                    displayOverdraftStatus();
-                }
-                break;
-            case 6:
-                performTakeLoan();
-                break;
-            case 7:
-                performLoanPayment();
-                break;
-            case 8:
-                performTransfer();
-                break;
-            case 9:
-                performCloseAccount();
-                break;
-            case 10:
-                userAccount = null;
-                System.out.println("Logged out.");
-                break;
-            case 11:
-                running = false;
-                break;
-        }
-    }
-
-    public void performCreateAccount() {
+    public String performCreateAccount() {
         System.out.println("What type of account would you like?");
         System.out.println("1. Checking (overdraft up to " + CHECKING_OVERDRAFT_LIMIT + ")");
         System.out.println("2. Savings (" + (SAVINGS_INTEREST_RATE * 100) + "% interest)");
-        BankAccount account;
-        if (getUserSelection(2) == 1) {
-            account = new CheckingAccount(CHECKING_OVERDRAFT_LIMIT);
-        } else {
-            account = new SavingsAccount(SAVINGS_INTEREST_RATE);
-        }
+        BankAccount account = getUserSelection(2) == 1 ? new CheckingAccount(CHECKING_OVERDRAFT_LIMIT) : new SavingsAccount(SAVINGS_INTEREST_RATE);
         bank.addAccount(account);
+        String username = chooseUsername(account);
 
+        while (true) {
+            System.out.print("Choose a password (at least 8 characters): ");
+            try {
+                bank.createPassword(username, keyboardInput.nextLine());
+                return username;
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    private String chooseUsername(BankAccount account) {
         String username = null;
         while (username == null) {
             System.out.print("Choose a username: ");
@@ -140,19 +87,7 @@ public class MainMenu {
                 System.out.println(e.getMessage());
             }
         }
-
-        boolean passwordSet = false;
-        while (!passwordSet) {
-            System.out.print("Choose a password (at least 8 characters): ");
-            String password = keyboardInput.nextLine();
-            try {
-                bank.createPassword(username, password);
-                passwordSet = true;
-            } catch (IllegalArgumentException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-        System.out.println("Account created! You can now log in.");
+        return username;
     }
 
     public void performLogin() {
@@ -161,152 +96,35 @@ public class MainMenu {
         System.out.print("Password: ");
         String password = keyboardInput.nextLine();
 
-        if (bank.login(username, password)) {
-            if (bank.getAccount(username).isClosed()) {
-                System.out.println("This account has been closed.");
-                return;
+        if (bank.adminLogin(username, password)) {
+            System.out.println("Logged in as administrator.");
+            if (new AdminMenu(this, bank, keyboardInput).run()) {
+                running = false;
             }
-            userAccount = bank.getAccount(username);
-            System.out.println("Login successful!");
+            return;
+        }
+        if (bank.login(username, password)) {
+            startCustomerSession(username);
         } else {
             System.out.println("Incorrect username or password.");
         }
     }
 
-    public void performDeposit() {
-        System.out.print("How much would you like to deposit: ");
-        double amount = keyboardInput.nextDouble();
-        keyboardInput.nextLine();
-
-        try {
-            userAccount.deposit(amount);
-            System.out.println("Deposit complete.");
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            System.out.println("Invalid deposit amount.");
-        }
-    }
-
-    public void performWithdrawal() {
-        System.out.print("How much would you like to withdraw: ");
-        double amount = keyboardInput.nextDouble();
-        keyboardInput.nextLine();
-
-        try {
-            double newBalance = userAccount.withdraw(amount);
-            System.out.printf("Withdrawal complete. New balance: %.2f%n", newBalance);
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            System.out.println(e.getMessage());
-        }
-    }
-
-    public void performTakeLoan() {
-        System.out.print("How much would you like to borrow: ");
-        double amount = keyboardInput.nextDouble();
-        keyboardInput.nextLine();
-
-        try {
-            userAccount.takeLoan(amount);
-            System.out.printf("Loan approved. Your balance is: %.2f%n", userAccount.getBalance());
-            System.out.printf("Outstanding loan: %.2f%n", userAccount.getLoanBalance());
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            System.out.println(e.getMessage());
-        }
-    }
-
-    public void performLoanPayment() {
-        System.out.print("How much would you like to pay toward your loan: ");
-        double amount = keyboardInput.nextDouble();
-        keyboardInput.nextLine();
-
-        try {
-            double remainingLoan = userAccount.payLoan(amount);
-            System.out.printf("Payment complete. Remaining loan: %.2f%n", remainingLoan);
-            System.out.printf("Your balance is: %.2f%n", userAccount.getBalance());
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            System.out.println(e.getMessage());
-        }
-    }
-
-    public void performTransfer() {
-        System.out.print("Username of the account to transfer to: ");
-        String username = keyboardInput.nextLine();
-        BankAccount destination = bank.getAccount(username);
-        if (destination == null || destination.isClosed()) {
-            System.out.println("No open account with that username.");
+    private void startCustomerSession(String username) {
+        if (bank.getAccount(username).isClosed()) {
+            System.out.println("This account has been closed.");
             return;
         }
-        if (destination == userAccount) {
-            System.out.println("You cannot transfer to your own account.");
-            return;
-        }
-
-        System.out.print("How much would you like to transfer: ");
-        double amount = keyboardInput.nextDouble();
-        keyboardInput.nextLine();
-
-        try {
-            userAccount.transferTo(destination, amount);
-            System.out.printf("Transfer complete. New balance: %.2f%n", userAccount.getBalance());
-        } catch (IllegalArgumentException e) {
-            System.out.println("Invalid transfer amount.");
-        } catch (IllegalStateException e) {
-            System.out.println("Insufficient funds for this transfer.");
-        }
-    }
-
-    public void performCloseAccount() {
-        System.out.print("Are you sure you want to close your account? (y/n): ");
-        String answer = keyboardInput.nextLine();
-        if (!answer.equalsIgnoreCase("y")) {
-            System.out.println("Account was not closed.");
-            return;
-        }
-
-        try {
-            userAccount.close();
-            userAccount = null;
-            System.out.println("Your account has been closed. You have been logged out.");
-        } catch (IllegalStateException e) {
-            System.out.println("Your account can only be closed with a 0 balance and no outstanding loan.");
-            System.out.printf("Balance: %.2f%n", userAccount.getBalance());
-            System.out.printf("Outstanding loan: %.2f%n", userAccount.getLoanBalance());
-        }
-    }
-
-    public void displayTransactionHistory() {
-        if (userAccount.getTransactionHistory().isEmpty()) {
-            System.out.println("No transactions yet.");
-            return;
-        }
-        for (Transaction transaction : userAccount.getTransactionHistory()) {
-            System.out.println(transaction.getTimestamp() + " " + transaction.getType() + " " + transaction.getSignedAmount(userAccount));
-        }
-    }
-
-    public void performApplyInterest() {
-        SavingsAccount savings = (SavingsAccount) userAccount;
-        double interest = savings.applyInterest();
-        System.out.printf("Applied %.2f in interest. New balance: %.2f%n", interest, savings.getBalance());
-    }
-
-    public void displayOverdraftStatus() {
-        CheckingAccount checking = (CheckingAccount) userAccount;
-        System.out.printf("Overdraft limit: %.2f%n", checking.getOverdraftLimit());
-        System.out.printf("Available to withdraw: %.2f%n", checking.getBalance() + checking.getOverdraftLimit());
-        if (checking.isOverdrawn()) {
-            System.out.println("Your account is currently overdrawn.");
+        System.out.println("Login successful!");
+        if (new CustomerMenu(this, bank, keyboardInput, username).run()) {
+            running = false;
         }
     }
 
     public void run() {
         while (running) {
-            if (userAccount != null) {
-                displayAccountOptions();
-                processAccountInput(getUserSelection(ACCOUNT_OPTIONS));
-            } else {
-                displayStartOptions();
-                processStartInput(getUserSelection(START_OPTIONS));
-            }
+            displayStartOptions();
+            processStartInput(getUserSelection(START_OPTIONS));
         }
         System.out.println("Goodbye!");
     }

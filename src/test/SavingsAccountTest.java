@@ -64,4 +64,21 @@ public class SavingsAccountTest {
         assertThrows(IllegalArgumentException.class, () -> account.withdraw(51));
         assertEquals(50, account.getBalance(), 0.01);
     }
+
+    @Test
+    public void testSetInterestRate() {
+        SavingsAccount account = new SavingsAccount(0.02);
+        account.setInterestRate(0.05);
+        assertEquals(0.05, account.getInterestRate(), 0.0001);
+
+        account.deposit(100);
+        assertEquals(5, account.applyInterest(), 0.01);
+    }
+
+    @Test
+    public void testSetNegativeInterestRate() {
+        SavingsAccount account = new SavingsAccount(0.02);
+        assertThrows(IllegalArgumentException.class, () -> account.setInterestRate(-0.01));
+        assertEquals(0.02, account.getInterestRate(), 0.0001);
+    }
 }
