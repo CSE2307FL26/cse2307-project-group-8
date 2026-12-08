@@ -4,7 +4,7 @@ import java.util.*;
 
 public class CustomerMenu {
 
-    private static final int OPTIONS = 16;
+    private static final int OPTIONS = 17;
 
     private MainMenu mainMenu;
     private Bank bank;
@@ -37,7 +37,7 @@ public class CustomerMenu {
         System.out.println("2. Make a withdrawal");
         System.out.println("3. Check balance");
         System.out.println("4. View transaction history");
-        System.out.println("5. " + (userAccount instanceof SavingsAccount ? "Apply interest" : "View overdraft status"));
+        System.out.println("5. " + (userAccount instanceof SavingsAccount ? "View interest rate" : "View overdraft status"));
         System.out.println("6. Take out a loan");
         System.out.println("7. Make a loan payment");
         System.out.println("8. Transfer money");
@@ -47,8 +47,9 @@ public class CustomerMenu {
         System.out.println("12. Request money from another user");
         System.out.println("13. View pending payment requests");
         System.out.println("14. Share my account with someone");
-        System.out.println("15. Log out");
-        System.out.println("16. Exit the app");
+        System.out.println("15. See what a loan would cost");
+        System.out.println("16. Log out");
+        System.out.println("17. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -68,7 +69,7 @@ public class CustomerMenu {
                 break;
             case 5:
                 if (userAccount instanceof SavingsAccount) {
-                    performApplyInterest();
+                    displayInterestRate();
                 } else {
                     displayOverdraftStatus();
                 }
@@ -101,10 +102,13 @@ public class CustomerMenu {
                 new JointAccountMenu(bank, keyboardInput, currentUsername).run();
                 break;
             case 15:
+                new LoanProjectionMenu(keyboardInput, userAccount).run();
+                break;
+            case 16:
                 loggedIn = false;
                 System.out.println("Logged out.");
                 break;
-            case 16:
+            case 17:
                 loggedIn = false;
                 exitRequested = true;
                 break;
@@ -229,10 +233,10 @@ public class CustomerMenu {
         }
     }
 
-    public void performApplyInterest() {
+    public void displayInterestRate() {
         SavingsAccount savings = (SavingsAccount) userAccount;
-        double interest = savings.applyInterest();
-        System.out.printf("Applied %.2f in interest. New balance: %.2f%n", interest, savings.getBalance());
+        System.out.println("Your interest rate is " + (savings.getInterestRate() * 100) + "%.");
+        System.out.println("Interest is applied to your balance by the bank.");
     }
 
     public void displayOverdraftStatus() {

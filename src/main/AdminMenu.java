@@ -4,7 +4,7 @@ import java.util.*;
 
 public class AdminMenu {
 
-    private static final int OPTIONS = 7;
+    private static final int OPTIONS = 8;
 
     private MainMenu mainMenu;
     private Bank bank;
@@ -33,9 +33,10 @@ public class AdminMenu {
         System.out.println("2. Create an account");
         System.out.println("3. Modify an account");
         System.out.println("4. Close an account");
-        System.out.println("5. Add an administrator");
-        System.out.println("6. Log out");
-        System.out.println("7. Exit the app");
+        System.out.println("5. Apply interest to savings accounts");
+        System.out.println("6. Add an administrator");
+        System.out.println("7. Log out");
+        System.out.println("8. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -53,17 +54,25 @@ public class AdminMenu {
                 performAdminCloseAccount();
                 break;
             case 5:
-                performAddAdmin();
+                performApplyInterest();
                 break;
             case 6:
+                performAddAdmin();
+                break;
+            case 7:
                 loggedIn = false;
                 System.out.println("Logged out.");
                 break;
-            case 7:
+            case 8:
                 loggedIn = false;
                 exitRequested = true;
                 break;
         }
+    }
+
+    public void performApplyInterest() {
+        double total = bank.applyInterestToAll();
+        System.out.println("Applied " + String.format("%.2f", total) + " in interest to all open savings accounts.");
     }
 
     public void performAdminCreateAccount() {
