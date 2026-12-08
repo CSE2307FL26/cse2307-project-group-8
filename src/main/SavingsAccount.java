@@ -16,6 +16,13 @@ public class SavingsAccount extends BankAccount {
         return this.interestRate;
     }
 
+    public void setInterestRate(double interestRate) {
+        if (!Double.isFinite(interestRate) || interestRate < 0) {
+            throw new IllegalArgumentException("Interest rate cannot be negative");
+        }
+        this.interestRate = interestRate;
+    }
+
     public double applyInterest() {
         double interest = this.balance * interestRate;
         if (interest > 0) {

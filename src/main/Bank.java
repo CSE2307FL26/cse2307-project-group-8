@@ -4,9 +4,11 @@ import java.util.*;
 public class Bank {
 
     private ArrayList<BankAccount> accounts;
-    private HashMap<String, BankAccount> usernames = new HashMap<>();   // username -> account
+    private HashMap<String, BankAccount> usernames = new HashMap<>();
     private HashMap<String, String> passwords = new HashMap<>();
     private ArrayList<PaymentRequest> paymentRequests = new ArrayList<>();
+
+    private HashMap<String, String> adminAccounts = new HashMap<>();
 
     public Bank() {
         this.accounts = new ArrayList<BankAccount>();
@@ -35,7 +37,7 @@ public class Bank {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("Username cannot be empty");
         }
-        if (usernames.containsKey(username) || usernames.containsValue(account)) {
+        if (usernames.containsKey(username) || adminAccounts.containsKey(username) || usernames.containsValue(account)) {
             return false;
         }
         usernames.put(username, account);
@@ -54,6 +56,12 @@ public class Bank {
 
     public BankAccount getAccount(String username) {
         return usernames.get(username);
+    }
+
+    public ArrayList<String> getUsernames() {
+        ArrayList<String> names = new ArrayList<>(usernames.keySet());
+        Collections.sort(names);
+        return names;
     }
 
     public boolean login(String username, String password) {
@@ -106,4 +114,22 @@ public class Bank {
         }
         request.setStatus(PaymentRequest.Status.DECLINED);
     }
+
+    public void addAdmin(String username, String password) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username cannot be empty");
+        }
+        if (password == null || password.length() < 8) {
+            throw new IllegalArgumentException("Password must be at least 8 characters");
+        }
+        if (adminAccounts.containsKey(username) || usernames.containsKey(username)) {
+            throw new IllegalArgumentException("Username already exists");
+        }
+        adminAccounts.put(username, password);
+    }
+    
+    public boolean adminLogin(String username, String password) {
+        return adminAccounts.containsKey(username) && adminAccounts.get(username).equals(password);
+    }
+
 }

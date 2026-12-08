@@ -16,6 +16,13 @@ public class CheckingAccount extends BankAccount {
         return this.overdraftLimit;
     }
 
+    public void setOverdraftLimit(double overdraftLimit) {
+        if (overdraftLimit < 0) {
+            throw new IllegalArgumentException("Overdraft limit cannot be negative");
+        }
+        this.overdraftLimit = overdraftLimit;
+    }
+
     public boolean isOverdrawn() {
         return this.balance < 0;
     }
