@@ -23,6 +23,16 @@ public class Bank {
         return accounts;
     }
 
+    public double applyInterestToAll() {
+        double total = 0;
+        for (BankAccount account : accounts) {
+            if (account instanceof SavingsAccount && !account.isClosed()) {
+                total += ((SavingsAccount) account).applyInterest();
+            }
+        }
+        return total;
+    }
+
     public void addAccount(BankAccount account) {
         accounts.add(account);
     }

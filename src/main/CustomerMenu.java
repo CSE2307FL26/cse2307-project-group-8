@@ -38,7 +38,7 @@ public class CustomerMenu {
         System.out.println("3. Check balance");
         System.out.println("4. View transaction history");
         if (userAccount instanceof SavingsAccount) {
-            System.out.println("5. Apply interest");
+            System.out.println("5. View interest rate");
         } else {
             System.out.println("5. View overdraft status");
         }
@@ -71,7 +71,7 @@ public class CustomerMenu {
                 break;
             case 5:
                 if (userAccount instanceof SavingsAccount) {
-                    performApplyInterest();
+                    displayInterestRate();
                 } else {
                     displayOverdraftStatus();
                 }
@@ -229,10 +229,10 @@ public class CustomerMenu {
         }
     }
 
-    public void performApplyInterest() {
+    public void displayInterestRate() {
         SavingsAccount savings = (SavingsAccount) userAccount;
-        double interest = savings.applyInterest();
-        System.out.printf("Applied %.2f in interest. New balance: %.2f%n", interest, savings.getBalance());
+        System.out.println("Your interest rate is " + (savings.getInterestRate() * 100) + "%.");
+        System.out.println("Interest is applied to your balance by the bank.");
     }
 
     public void displayOverdraftStatus() {
