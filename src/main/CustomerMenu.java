@@ -4,7 +4,7 @@ import java.util.*;
 
 public class CustomerMenu {
 
-    private static final int OPTIONS = 15;
+    private static final int OPTIONS = 16;
 
     private MainMenu mainMenu;
     private Bank bank;
@@ -37,11 +37,7 @@ public class CustomerMenu {
         System.out.println("2. Make a withdrawal");
         System.out.println("3. Check balance");
         System.out.println("4. View transaction history");
-        if (userAccount instanceof SavingsAccount) {
-            System.out.println("5. View interest rate");
-        } else {
-            System.out.println("5. View overdraft status");
-        }
+        System.out.println("5. " + (userAccount instanceof SavingsAccount ? "View interest rate" : "View overdraft status"));
         System.out.println("6. Take out a loan");
         System.out.println("7. Make a loan payment");
         System.out.println("8. Transfer money");
@@ -50,8 +46,9 @@ public class CustomerMenu {
         System.out.println("11. View balances in other currencies");
         System.out.println("12. Request money from another user");
         System.out.println("13. View pending payment requests");
-        System.out.println("14. Log out");
-        System.out.println("15. Exit the app");
+        System.out.println("14. See what a loan would cost");
+        System.out.println("15. Log out");
+        System.out.println("16. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -101,10 +98,13 @@ public class CustomerMenu {
                 performViewPendingRequests();
                 break;
             case 14:
+                new LoanProjectionMenu(keyboardInput, userAccount).run();
+                break;
+            case 15:
                 loggedIn = false;
                 System.out.println("Logged out.");
                 break;
-            case 15:
+            case 16:
                 loggedIn = false;
                 exitRequested = true;
                 break;
