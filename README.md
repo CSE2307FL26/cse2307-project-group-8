@@ -21,26 +21,27 @@
 11. A bank customer should be able to create a savings account, which supports interest calculation (Kevin)
 12. A bank customer should be able to take out a loan from the bank (Tenzin)
 13. A bank customer should be able to pay off their loan (Tenzin)
+14. A bank administrator should be create/view/modify/delete accounts manually. (Kevin)
+15. A bank administrator should be able to apply interest on a savings account. (Kevin)
+16. A bank customer should be able to see loan projections (with interest rates). (Tenzin)
+17. A bank customer should be able to share a joint account with another user, where both usernames can access the same account. (Tenzin)
+18. A bank customer should be able to deposit and view balances in different currencies, with conversion to dollars. (Elvis)
+19. A bank customer should be able to send other users payment requests/view pending requests. (Elvis)
 
 ## What user stories were completed this iteration?
-8. A bank customer should be able to create a username to login in to their account with (Elvis)
-9. A bank customer should be able to login to their username login with a password that they came up with (Elvis)
-10. A bank customer should be able to create a checking account, which supports overdrafts (Kevin)
-11. A bank customer should be able to create a savings account, which supports interest calculation (Kevin)
-12. A bank customer should be able to take out a loan from the bank (Tenzin)
-13. A bank customer should be able to pay off their loan (Tenzin)
-
-## What user stories do you intend to complete next iteration?
-A bank administrator should be create/view/modify/delete accounts manually. (Kevin)
-A bank administrator should be able to apply interest on a savings account. (Kevin)
-A bank customer should be able to see loan projections (with interest rates). (Tenzin)
-A bank customer should be able to share a joint account with another user, where both usernames can access the same account. (Tenzin)
-A bank customer should be able to deposit and view balances in different currencies, with conversion to dollars. (Elvis)
-A bank customer should be able to send other users payment requests/view pending requests. (Elvis)
-
+14. A bank administrator should be create/view/modify/delete accounts manually. (Kevin)
+15. A bank administrator should be able to apply interest on a savings account. (Kevin)
+16. A bank customer should be able to see loan projections (with interest rates). (Tenzin)
+17. A bank customer should be able to share a joint account with another user, where both usernames can access the same account. (Tenzin)
+18. A bank customer should be able to deposit and view balances in different currencies, with conversion to dollars. (Elvis)
+19. A bank customer should be able to send other users payment requests/view pending requests. (Elvis)
 
 ## Is there anything that you implemented but doesn't currently work?
-There is currently no way to apply interest rates, so we will add administrator accounts with functionality to do so in the next iteration.
+No
 
 ## What commands are needed to compile and run your code from the command line?
 ./runApp.sh
+
+The default admin login is
+Username: admin
+Password: 12345678
