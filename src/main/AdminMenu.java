@@ -93,14 +93,23 @@ public class AdminMenu {
         }
         for (String username : names) {
             BankAccount account = bank.getAccount(username);
-            String line = username + " - " + describeAccountType(account)
+            System.out.println(username + " - " + describeAccountType(account)
                     + " - balance " + String.format("%.2f", account.getBalance())
-                    + ", loan " + String.format("%.2f", account.getLoanBalance());
-            if (account.isClosed()) {
-                line += " - CLOSED";
-            }
-            System.out.println(line);
+                    + ", loan " + String.format("%.2f", account.getLoanBalance())
+                    + describeAccountStatus(account));
         }
+    }
+
+    //adds who shares the account and whether it's closed
+    private String describeAccountStatus(BankAccount account) {
+        String status = "";
+        if (bank.isJointAccount(account)) {
+            status += " - shared by " + String.join(", ", bank.getOwners(account));
+        }
+        if (account.isClosed()) {
+            status += " - CLOSED";
+        }
+        return status;
     }
 
     private String describeAccountType(BankAccount account) {
