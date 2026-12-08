@@ -107,4 +107,39 @@ public class BankTest {
         assertTrue(testBank.getAccount("alice") == account);
         assertTrue(testBank.getAccount("nobody") == null);
     }
+
+    @Test
+
+    public void testAdminAccountCreation() {
+        Bank bank = new Bank();
+        bank.addAdmin("admin1", "password1");
+        bank.addAdmin("admin2", "password2");
+        assertThrows(IllegalArgumentException.class, () -> bank.addAdmin("admin1", "anotherPassword"));
+        assertThrows(IllegalArgumentException.class, () -> bank.addAdmin("admin", "1234"));
+        assertThrows(IllegalArgumentException.class, () -> bank.addAdmin(" ", "12345678"));
+
+        assertTrue(bank.adminLogin("admin1", "password1"));
+        assertTrue(bank.adminLogin("admin2", "password2"));
+        assertFalse(bank.adminLogin("admin1", "12345678"));
+        assertFalse(bank.adminLogin("hi", "67676767"));
+    }
+
+    @Test
+    public void testAdminUsernameCannotBeUsedByCustomer() {
+        Bank bank = new Bank();
+        bank.addAdmin("admin", "password1");
+        BankAccount account = new BankAccount();
+        bank.addAccount(account);
+
+        assertFalse(bank.createUsername("admin", account));
+        assertTrue(bank.getAccount("admin") == null);
+    }
+
+    @Test
+    public void testAdminCannotLogInAsCustomer() {
+        Bank bank = new Bank();
+        bank.addAdmin("admin", "password1");
+
+        assertFalse(bank.login("admin", "password1"));
+    }
 }
