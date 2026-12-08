@@ -74,6 +74,45 @@ public class Bank {
         return names;
     }
 
+    //gives someone else their own login to the same account so they share everything
+    public void addJointOwner(String ownerUsername, String newUsername, String password) {
+        BankAccount account = usernames.get(ownerUsername);
+        if (account == null) {
+            throw new IllegalArgumentException("We couldn't find that account.");
+        }
+        if (account.isClosed()) {
+            throw new IllegalStateException("This account is closed.");
+        }
+        if (newUsername == null || newUsername.isBlank()) {
+            throw new IllegalArgumentException("Please enter a username.");
+        }
+        if (usernames.containsKey(newUsername) || adminAccounts.containsKey(newUsername)) {
+            throw new IllegalArgumentException("Sorry, that username is already taken.");
+        }
+        if (password == null || password.length() < 8) {
+            throw new IllegalArgumentException("Passwords need to be at least 8 characters.");
+        }
+        usernames.put(newUsername, account);
+        passwords.put(newUsername, password);
+    }
+
+    //every username that can log in to this account
+    public ArrayList<String> getOwners(BankAccount account) {
+        ArrayList<String> owners = new ArrayList<>();
+        for (Map.Entry<String, BankAccount> entry : usernames.entrySet()) {
+            if (entry.getValue() == account) {
+                owners.add(entry.getKey());
+            }
+        }
+        Collections.sort(owners);
+        return owners;
+    }
+
+    //true when more than one person shares the account
+    public boolean isJointAccount(BankAccount account) {
+        return getOwners(account).size() > 1;
+    }
+
     public boolean login(String username, String password) {
         return passwords.containsKey(username) && passwords.get(username).equals(password);
     }

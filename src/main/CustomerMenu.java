@@ -4,7 +4,7 @@ import java.util.*;
 
 public class CustomerMenu {
 
-    private static final int OPTIONS = 16;
+    private static final int OPTIONS = 17;
 
     private MainMenu mainMenu;
     private Bank bank;
@@ -46,9 +46,10 @@ public class CustomerMenu {
         System.out.println("11. View balances in other currencies");
         System.out.println("12. Request money from another user");
         System.out.println("13. View pending payment requests");
-        System.out.println("14. See what a loan would cost");
-        System.out.println("15. Log out");
-        System.out.println("16. Exit the app");
+        System.out.println("14. Share my account with someone");
+        System.out.println("15. See what a loan would cost");
+        System.out.println("16. Log out");
+        System.out.println("17. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -98,13 +99,16 @@ public class CustomerMenu {
                 performViewPendingRequests();
                 break;
             case 14:
-                new LoanProjectionMenu(keyboardInput, userAccount).run();
+                new JointAccountMenu(bank, keyboardInput, currentUsername).run();
                 break;
             case 15:
+                new LoanProjectionMenu(keyboardInput, userAccount).run();
+                break;
+            case 16:
                 loggedIn = false;
                 System.out.println("Logged out.");
                 break;
-            case 16:
+            case 17:
                 loggedIn = false;
                 exitRequested = true;
                 break;
